@@ -68,3 +68,22 @@ def create_booking(booking: BookingCreate):
     return booking
 
 #Задача 5
+class OrderItem(BaseModel):
+    product_id: int
+    quantity: int
+    price: int
+
+class OrderCreate(BaseModel):
+    items: list[OrderItem]
+
+    @field_validator("items")
+    @classmethod
+    def sum(cls, value: list[OrderItem]) -> list[OrderItem]:
+        total = sum(item.quantity * item.price for item in value)
+        if total >= 100000:
+            raise ValueError("Сумма слишком велика")
+        return value
+
+@app.post("/orders")
+def return_sum(craete: OrderCreate):
+    return craete
