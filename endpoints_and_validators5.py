@@ -1,6 +1,5 @@
-from fastapi import FastAPI, Query
-from pydantic import BaseModel, ConfigDict, Field, model_validator, HttpUrl, SecretStr
-from pydantic.v1 import IPvAnyAddress
+from fastapi import FastAPI, Query, HTTPException
+from pydantic import BaseModel, ConfigDict, Field, model_validator, HttpUrl, SecretStr, field_validator, IPvAnyAddress
 from typing_extensions import Literal, Annotated
 
 app = FastAPI()
@@ -59,7 +58,30 @@ def patch_article(article_id: int, article: ArticleUpdate):
 #Задача 4
 class WebhookCreate(BaseModel):
     target_url: HttpUrl
-    alowed_ip: IPvAnyAddress
+    allowed_ip: IPvAnyAddress
     signing_secret: SecretStr = Field(min_length=16)
 
+    @field_validator("target_url")
+    @classmethod
+    def check_https(cls, v: HttpUrl) -> HttpUrl:
+        if v.scheme != "https":
+            raise ValueError("URL вебхука должен использовать протокол https")
+        return v
+
 @app.post("/webhooks")
+def post_webhook(webhook: WebhookCreate):
+    print(webhook)
+    print(webhook.signing_secret.get_secret_value())
+    return webhook
+
+#Задача 5
+Taken_domains = {"google.com", "yandex.ru", "tiangolo.com"}
+
+class DomainCreate(BaseModel):
+    domain: str = Field(pattern="^[a-z0-9]+(\.[a-z]{2,})+$")
+
+@app.post("/domains")
+async def register_domain(domain: DomainCreate):
+    if domain.domain in Taken_domains:
+        raise HTTPException(status_code=409, detail="Этот домен уже занят")
+    return {"domain": domain.domain, "status": "registered"}
