@@ -1,7 +1,6 @@
 from typing import Annotated, Literal
-from fastapi import FastAPI, Cookie, HTTPException, Query, Path, Form
-from pydantic import AfterValidator, BaseModel, Field, field_validator, model_validator,
-from starlette.datastructures import UploadFile
+from fastapi import FastAPI, Cookie, HTTPException, Query, Path, Form, UploadFile
+from pydantic import AfterValidator, BaseModel, Field, field_validator, model_validator, EmailStr
 
 app = FastAPI()
 
@@ -68,20 +67,37 @@ def payment_method(type: CardCrypto):
     return type
 
 #Задача 4
-class User(BaseModel):
-    file: UploadFile
-    alt_text: str| None = Form(default=None, max_length=100)
-    content_type: Literal["image/jpeg", "image/png", "image/webp"]
-    size: int
-
-    @model_validator(mode="after")
-    def check1(self):
-        if "image/jpeg" and "image/png" and "image/webp" not in self.content_type:
-            raise HTTPException(status_code=422, detail=...)
-        elif await file.read(self.size) and len(self.size) > 2048:
-            raise HTTPException(status_code=422, detail=...)
+content_type = {"image/jpeg", "image/png", "image/webp"}
+size = 2048
 
 @app.post("/users/avatar")
-def check_type_user(user: User):
-    return user
+async def check_type_user(file: UploadFile):
+    if file.content_type not in ("image/jpeg", "image/png", "image/webp"):
+        raise HTTPException(status_code=422, detail="Неверный формат файла")
 
+    file_bytes = await file.read()
+
+    if len(file_bytes) > size:
+        raise HTTPException(status_code=422, detail="Неверный размер файла")
+    return file.content_type
+
+#Задача 5
+class EmployeeIn(BaseModel):
+    full_name: str
+    email: EmailStr
+    password: str = Field(min_length=8)
+    salary: int = Field(gt=0)
+    departament: str
+
+class EmployeeOut(BaseModel):
+    id: int
+    full_name: str
+    email: EmailStr
+    departament: str
+
+employees_db = []
+@app.post("/employees", response_model=EmployeeOut)
+def empl0yee_post(employee: EmployeeIn):
+    employe_dict = {"id": len(employees_db) + 1, ** employee.model_dump()}
+    employees_db.append(employe_dict)
+    return employe_dict
