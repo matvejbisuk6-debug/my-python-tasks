@@ -1,8 +1,11 @@
+DROP TABLE IF EXISTS "public".current_name CASCADE;
+DROP TABLE IF EXISTS "public".IATA_code CASCADE
+
 CREATE TABLE "public".current_name (
 city_id INT NOT NULL,
 current_name TEXT UNIQUE,
-region TEXT UNIQUE,
-population_k INTEGER UNIQUE,
+region TEXT NOT NULL,
+population_k INTEGER NOT NULL,
 foundation_year INTEGER NOT NULL,
 CHECK(population_k > 0),
 PRIMARY KEY (city_id)
@@ -32,7 +35,7 @@ INSERT INTO "public".current_name(city_id, current_name, region, population_k, f
 
 CREATE TABLE "public".name_history (
 history_id INT NOT NULL,
-city_id CHAR(3) UNIQUE,
+city_id INT NOT NULL,
 prerevolutionary_name TEXT UNIQUE,
 year_from INT NOT NULL,
 year_to INT NOT NULL,
@@ -62,9 +65,9 @@ INSERT INTO "public".name_history(history_id, city_id, prerevolutionary_name, ye
 (18, 4, 'Вятка', 1374, 1934),
 (19, 12, 'Ставрополь-на-Волге', 1737, 1964);
 
-SELECT * FROM "public".current_name
+SELECT * FROM "public".current_name;
 
-SELECT * FROM "public".name_history
+SELECT * FROM "public".name_history;
 
 SELECT current_name, region, population_k
 FROM "public".current_name
@@ -80,3 +83,65 @@ WHERE current_name = 'Тутаев' AND region = 'Ярославская обл�
 
 SELECT * FROM "public".current_name
 WHERE current_name = 'Тутаев';
+
+ALTER TABLE "public".current_name
+ADD COLUMN area INT;
+
+UPDATE "public".current_name SET area = 1439 WHERE current_name = 'Санкт-Петербург';
+UPDATE "public".current_name SET area = 44 WHERE current_name = 'Кингисепп';
+UPDATE "public".current_name SET area = 25 WHERE current_name = 'Тутаев';
+UPDATE "public".current_name SET area = 169 WHERE current_name = 'Киров';
+UPDATE "public".current_name SET area = 23 WHERE current_name = 'Переславль-Залесский';
+UPDATE "public".current_name SET area = 224 WHERE current_name = 'Калининград';
+UPDATE "public".current_name SET area = 316 WHERE current_name = 'Ульяновск';
+UPDATE "public".current_name SET area = 859 WHERE current_name = 'Волгоград';
+UPDATE "public".current_name SET area = 841 WHERE current_name = 'Краснодар';
+UPDATE "public".current_name SET area = 113 WHERE current_name = 'Энгельс';
+UPDATE "public".current_name SET area = 43 WHERE current_name = 'Ногинск';
+UPDATE "public".current_name SET area = 314 WHERE current_name = 'Тольятти';
+UPDATE "public".current_name SET area = 109 WHERE current_name = 'Куйбышев';
+UPDATE "public".current_name SET area = 79 WHERE current_name = 'Пугачев';
+UPDATE "public".current_name SET area = 16 WHERE current_name = 'Маркс';
+UPDATE "public".current_name SET area = 62 WHERE current_name = 'Буденновск';
+UPDATE "public".current_name SET area = 359 WHERE current_name = 'Комсомольск-на-Амуре';
+UPDATE "public".current_name SET area = 122 WHERE current_name = 'Артем';
+UPDATE "public".current_name SET area = 20 WHERE current_name = 'Анадырь';
+UPDATE "public".current_name SET area = 69 WHERE current_name = 'Советская гавань';
+
+SELECT * FROM "public".current_name
+ORDER BY city_id, area;
+ALTER TABLE "public".current_name ALTER COLUMN area SET NOT NULL;
+SELECT * FROM "public".current_name;
+ALTER TABLE "public".current_name ADD CHECK ( area >= 300);
+SELECT * FROM "public".current_name;
+
+CREATE TABLE "public".IATA_code (
+IATA_id INT NOT NULL,
+city_id INT NOT NULL,
+IATA_code VARCHAR(10) NOT NULL,
+PRIMARY KEY (IATA_id)
+);
+
+INSERT INTO "public".IATA_code (IATA_id, city_id, IATA_code) values
+(1, 1, 'LED'),
+(2, 4, 'KVX'),
+(3, 6, 'KGD'),
+(4, 7, 'ULV'),
+(5, 8, 'VOG'),
+(6, 9, 'KRR'),
+(7, 18, 'DYR');
+
+SELECT * FROM "public".IATA_code;
+
+ALTER TABLE "public".IATA_code
+ALTER COLUMN IATA_code SET DATA TYPE TEXT
+USING (CASE WHEN IATA_code = 'LED' THEN 'SPB'
+WHEN IATA_code = 'KVX' THEN 'VTK'
+WHEN IATA_code = 'KGD' THEN 'KRL'
+WHEN IATA_code = 'ULV' THEN 'SMB'
+WHEN IATA_code = 'VOG' THEN 'TSY'
+WHEN IATA_code = 'KRR' THEN 'EKD'
+WHEN IATA_code = 'DYR' THEN 'NMR'
+END );
+
+SELECT * FROM "public".IATA_code
