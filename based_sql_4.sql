@@ -96,5 +96,18 @@ FROM "public".actual_streets
 GROUP BY type_of_street
 
 ALTER TABLE "public".cities
-ADD COLUMN area INT NOT NULL;
+ADD COLUMN area INT NOT NULL DEFAULT 1;
 
+UPDATE "public".cities SET area = 6 WHERE town_city = 'Пошехонье';
+UPDATE "public".cities SET area = 11 WHERE town_city = 'Любим';
+UPDATE "public".cities SET area = 16 WHERE town_city = 'Белозерск';
+UPDATE "public".cities SET area = 8 WHERE town_city = 'Солигалич';
+UPDATE "public".cities SET area = 4 WHERE town_city = 'Кадников';
+UPDATE "public".cities SET area = 7 WHERE town_city = 'Чухлома';
+UPDATE "public".cities SET area = 13 WHERE town_city = 'Каргополь';
+UPDATE "public".cities SET area = 4 WHERE town_city = 'Шенкурск';
+UPDATE "public".cities SET area = 12 WHERE town_city = 'Горбатов';
+UPDATE "public".cities SET area = 8 WHERE town_city = 'Сольвычегодск';
+
+SELECT * FROM "public".cities;
+ALTER TABLE "public".cities ALTER COLUMN area SET NOT NULL;
