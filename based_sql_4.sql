@@ -20,7 +20,7 @@ INSERT INTO "public".cities(town_city_id, town_city, population, region) values
 (7, 'Каргополь', 8648, 'Архангельская область'),
 (8, 'Шенкурск', 4365, 'Архангельская область'),
 (9, 'Горбатов', 1925, 'Нижегородская область'),
-(10, 'Сольвычегодск', 1768, 'Архангельская область'),
+(10, 'Сольвычегодск', 1768, 'Архангельская область');
 
 CREATE TABLE "public".actual_streets(
 street_id INT NOT NULL,
@@ -43,7 +43,7 @@ INSERT INTO "public".actual_streets(street_id, town_city_id, street_name, type_o
 (9, 7, '3-го интернационала', 'улица'),
 (10, 6, 'Первомайская', 'улица'),
 (11, 6, 'Максима Горького', 'улица'),
-(12, 6, 'Калинина', 'улица'),
+(12, 6, 'Калинина', 'улица');
 
 CREATE TABLE "public".new_history_street(
 new_street_id INT NOT NULL,
@@ -111,3 +111,72 @@ UPDATE "public".cities SET area = 8 WHERE town_city = 'Сольвычегодс�
 
 SELECT * FROM "public".cities;
 ALTER TABLE "public".cities ALTER COLUMN area SET NOT NULL;
+
+CREATE VIEW "public".towns AS
+SELECT town_city,
+population,
+COUNT(*)
+FROM "public".cities
+GROUP BY town_city, population
+ORDER BY town_city, population
+
+SELECT * FROM "public".towns
+
+DROP VIEW IF EXISTS "public".town;
+
+CREATE OR REPLACE VIEW "public".town AS
+SELECT town_city,
+town_city_id,
+COUNT(*) AS num_seats
+FROM "public".cities
+GROUP BY town_city, town_city_id
+ORDER BY town_city, town_city_id;
+
+SELECT * FROM "public".town;
+
+DROP VIEW "public".town;
+
+CREATE OR REPLACE VIEW "public".town (code, townes, num_seats) AS
+SELECT town_city,
+town_city_id,
+COUNT(*)
+FROM "public".cities
+GROUP BY town_city, town_city_id
+ORDER BY town_city, town_city_id;
+
+SELECT * FROM "public".town;
+
+SELECT * FROM "public".cities
+WHERE region LIKE 'Ярославская область%';
+
+SELECT * FROM "public".cities
+WHERE region NOT LIKE 'Ярославская область%'
+AND region NOT LIKE 'Архангельская область%';
+
+SELECT * FROM "public".cities
+WHERE population::text LIKE '____';
+
+SELECT * FROM "public".cities
+WHERE region ~ '^(Яр|Ар)';
+
+SELECT * FROM "public".cities
+WHERE population BETWEEN 3000 AND 6000;
+
+SELECT * FROM "public".cities
+ORDER BY population DESC;
+
+SELECT region FROM "public".cities;
+
+SELECT DISTINCT region FROM "public".cities
+ORDER BY 1;
+
+SELECT town_city, population, region
+FROM "public".cities
+ORDER BY region desc
+LIMIT 3;
+
+SELECT town_city, population, region
+FROM "public".cities
+ORDER BY region DESC
+LIMIT 3
+OFFSET 3;
