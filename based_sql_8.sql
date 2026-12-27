@@ -66,4 +66,80 @@ LIMIT 4 OFFSET 1;
 
 SELECT * FROM "public".valuable_halls_view
 
-CREATE TABLE "public".
+CREATE TABLE "public".bus_routes (
+route_id SERIAL PRIMARY KEY,
+route_number VARCHAR(100) NOT NULL,
+carrier_name VARCHAR(100) NOT NULL,
+destination_city VARCHAR(150) NOT NULL,
+distance_km INT NOT NULL,
+ticket_price INT NOT NULL
+);
+
+INSERT INTO "public".bus_routes(route_number, carrier_name, destination_city, distance_km, ticket_price) values
+('501', 'Автотранс', 'Переславль-Залесский', '120', 500),
+('502', 'Автотранс', 'Вологда', '350', 900),
+('503', 'Автотранс', 'Санкт-Петербург', '800', 1200),
+('104A', 'Ярославское АТП', 'Ростов', '500', 1700),
+('105A', 'Ярославское АТП', 'Пошехонье', '250', 1300),
+('106A', 'Ярославское АТП', 'Плес', '200', 1000),
+('902', 'Мострансавто', 'Сергиев-Посад', '150', 1000),
+('902', 'Мострансавто', 'Верея', '100', 800),
+('241Б', 'Восточныелинии', 'Иваново', '200', 1500),
+('501', 'Восточныелинии', 'Владимир', '320', 1400),
+('241Б', 'CеверныйПутб', 'Кострома', '300', 1000),
+('915', 'Северныйпуть', 'Ярославль', '250', 1200),
+('241Б', 'CеверныйПутб', 'Нижний Новгород', '600', 1500);
+
+CREATE OR REPLACE VIEW "public".regional_buses_report AS
+SELECT carrier_name, COUNT(*),
+STRING_AGG(destination_city, ', ')
+FROM "public".bus_routes
+WHERE distance_km BETWEEN 200 AND 500
+AND route_number ~ '^(5|9)'
+AND carrier_name NOT LIKE 'Мос%'
+AND ticket_price::text LIKE '____'
+GROUP BY carrier_name
+ORDER BY 2 col_description
+LIMIT 3;
+
+SELECT * FROM "public".regional_buses_report;
+
+CREATE TABLE "public".library_books (
+book_id SERIAL PRIMARY KEY,
+book_title TEXT NOT NULL,
+author_surname VARCHAR(100) NOT NULL,
+genre VARCHAR(100) NOT NULL,
+publish_year INT NOT NULL,
+pages_count INT NOT NULL
+);
+
+INSERT INTO "public".library_books (book_title, author_surname, genre, publish_year, pages_count) values
+('История государства Российского: очерки', 'Карамзин Н.М.', 'История', 1989, 480),
+('Русь и Великая Степь', 'Гумилев Л. Н.', 'История', 1992, 640),
+('Переславль-Залесский: путеводитель', 'Васильев С. Д.', 'Краеведение', 1975, 224),
+('Тихий Дон', 'Шолохов М. А.', 'Классика', 1965, 890),
+('Мастер и Маргарита', 'Булгаков М. А.', 'Классика', 1973, 416),
+('Пикник на обочине', 'Стругацкий А. Н.', 'Фантастика', 1980, 256),
+('Туманность Андромеды', 'Ефремов И. А.', 'Фантастика', 1957, 368),
+('Древнерусское зодчество XII-XVII веков', 'Воронин Н. Н.', 'Архитектура', 1961, 512),
+('Былое и думы', 'Герцен А. И.', 'Классика', 1938, 720),
+('Всемирная история в одном томе', 'Петров А. В.', 'История', 2015, 1250),
+('Зодчество северо-Восточной Руси', 'Янин В. Л.', 'Архитектура', 1995, 340);
+
+UPDATE "public".library_books
+SET pages_count = pages_count + 10
+WHERE genre = 'Кравеведение';
+
+CREATE OR REPLACE VIEW "public".library_catalog_summary AS
+SELECT genre, COUNT(*),
+STRING_AGG(book_title, '/ ')
+FROM "public".library_books
+WHERE publish_year >= 1960 AND publish_year <= 2025
+AND author_surname !~ '^(Я|Ю)'
+AND pages_count::text LIKE '___'
+AND genre NOT LIKE 'Фантастика'
+GROUP BY genre
+ORDER BY genre ASC
+LIMIT 3 OFFSET 1;
+
+SELECT * FROM "public".library_catalog_summary
